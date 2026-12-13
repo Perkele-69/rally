@@ -1,0 +1,166 @@
+[gd_scene format=3 uid="uid://cxa8wgnqwhvjg"]
+
+[ext_resource type="Script" uid="uid://8h2nf5gtbgbd" path="res://Scenes/physic_item.gd" id="1_bo1nx"]
+[ext_resource type="PackedScene" uid="uid://wsbmatsllrp1" path="res://Scenes/player.tscn" id="1_jjgbg"]
+
+[sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_7u77a"]
+sky_horizon_color = Color(0.66224277, 0.6717428, 0.6867428, 1)
+ground_horizon_color = Color(0.66224277, 0.6717428, 0.6867428, 1)
+
+[sub_resource type="Sky" id="Sky_jjgbg"]
+sky_material = SubResource("ProceduralSkyMaterial_7u77a")
+
+[sub_resource type="Environment" id="Environment_bo1nx"]
+background_mode = 2
+sky = SubResource("Sky_jjgbg")
+glow_enabled = true
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_jjgbg"]
+albedo_color = Color(0.31431612, 0.31431612, 0.3143161, 1)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_8gbba"]
+albedo_color = Color(0.17641911, 0.17641908, 0.17641908, 1)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_jjvhh"]
+albedo_color = Color(0.41452423, 0.00014174505, 0.4246862, 1)
+
+[sub_resource type="SphereMesh" id="SphereMesh_jjgbg"]
+
+[sub_resource type="SphereShape3D" id="SphereShape3D_jjgbg"]
+
+[sub_resource type="GDScript" id="GDScript_bo1nx"]
+script/source = "extends RigidBody3D
+
+var is_held = false
+var target_position: Vector3
+var target_rotation: Quaternion
+var grab_local_point: Vector3
+var grab_distance: float
+var manual_rot: Quaternion = Quaternion.IDENTITY
+@onready var camera: Camera3D = $\"../../../Player/CameraPivot/Camera3D\"
+
+var spring_strength = 1000.0
+var damping = 20.0
+
+func interact(hit_point: Vector3, hold_distance: float):
+	if not is_held:
+		is_held = true
+		grab_local_point = to_local(hit_point)
+		grab_distance = hold_distance
+		target_rotation = camera.global_basis.get_rotation_quaternion()
+		manual_rot = Quaternion.IDENTITY
+	else:
+		is_held = false
+
+func _physics_process(delta: float) -> void:
+	if not is_held:
+		return
+		
+	var desired_rot: Quaternion = (camera.global_basis.get_rotation_quaternion() * manual_rot).normalized()
+	var current_point = to_global(grab_local_point)
+	target_position = camera.global_position + (-camera.global_basis.z).normalized() * grab_distance
+	var error = target_position - current_point
+	var offset = current_point - global_position
+	var point_velocity = linear_velocity + angular_velocity.cross(offset)
+	var force = error * spring_strength - point_velocity * damping
+	var rotation_step = Quaternion(-camera.global_basis.z.normalized(), deg_to_rad(5.0))
+	var curren_rot := global_basis.get_rotation_quaternion().normalized()
+	#target_rotation = rotation_step * target_rotation
+	var diff := (desired_rot * current_rot)
+	
+	
+	
+	apply_force(force, offset)
+"
+
+[sub_resource type="BoxMesh" id="BoxMesh_bo1nx"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_bo1nx"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_bo1nx"]
+albedo_color = Color(0.1545805, 0.27247947, 0.13098383, 1)
+
+[sub_resource type="PlaneMesh" id="PlaneMesh_7u77a"]
+material = SubResource("StandardMaterial3D_bo1nx")
+size = Vector2(300, 300)
+
+[sub_resource type="ConcavePolygonShape3D" id="ConcavePolygonShape3D_8gbba"]
+data = PackedVector3Array(150, 0, 150, -150, 0, 150, 150, 0, -150, -150, 0, 150, -150, 0, -150, 150, 0, -150)
+
+[node name="Main" type="Node3D" unique_id=1133662385]
+
+[node name="World" type="Node3D" parent="." unique_id=1556214007]
+
+[node name="Environment" type="Node3D" parent="World" unique_id=1425932092]
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="World/Environment" unique_id=1567384424]
+environment = SubResource("Environment_bo1nx")
+
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="World/Environment" unique_id=1528161169]
+transform = Transform3D(-0.8660254, -0.43301278, 0.25, 0, 0.49999997, 0.86602545, -0.50000006, 0.75, -0.43301266, 0, 59.46799, 0)
+shadow_enabled = true
+
+[node name="Garage" type="Node3D" parent="World" unique_id=248349905]
+
+[node name="CSGBox3D" type="CSGBox3D" parent="World/Garage" unique_id=732273606]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.211932, 2.289931, -0.7575073)
+use_collision = true
+size = Vector3(9.493164, 4.701294, 8.654907)
+material = SubResource("StandardMaterial3D_jjgbg")
+
+[node name="CSGBox3D2" type="CSGBox3D" parent="World/Garage/CSGBox3D" unique_id=7307540]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.21707153, -0.112091064, -0.0021514893)
+operation = 2
+size = Vector3(9.354675, 4.477112, 8.261139)
+material = SubResource("StandardMaterial3D_8gbba")
+
+[node name="AreaLight3D" type="AreaLight3D" parent="World/Garage" unique_id=1464363150]
+transform = Transform3D(1, 0, 0, 0, 0.5869563, 0.8096186, 0, -0.8096186, 0.5869563, -7.9887934, 4.0789304, 3.2446773)
+light_energy = 8.077
+light_indirect_energy = 2.385
+area_size = Vector2(1.1173534, 1.0419464)
+
+[node name="CSGBox3D2" type="CSGBox3D" parent="World/Garage" unique_id=986301244]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.322863, 0.7404736, 2.9044354)
+use_collision = true
+size = Vector3(5.0219727, 0.019042969, 1.3305664)
+material = SubResource("StandardMaterial3D_jjvhh")
+
+[node name="CSGBox3D3" type="CSGBox3D" parent="World/Garage" unique_id=373899289 groups=["interacts"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.420613, 1.0400951, 2.9047573)
+size = Vector3(0.5722656, 0.57128906, 0.5786133)
+
+[node name="RigidBody3D" type="RigidBody3D" parent="World/Garage" unique_id=1946733794 groups=["interacts"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.528827, 1.8124619, 0)
+script = ExtResource("1_bo1nx")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="World/Garage/RigidBody3D" unique_id=2004921341 groups=["interacts"]]
+mesh = SubResource("SphereMesh_jjgbg")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="World/Garage/RigidBody3D" unique_id=1801326846]
+shape = SubResource("SphereShape3D_jjgbg")
+
+[node name="RigidBody3D2" type="RigidBody3D" parent="World/Garage" unique_id=1288789403 groups=["interacts"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.0980587, 0.9389031, 0)
+script = SubResource("GDScript_bo1nx")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="World/Garage/RigidBody3D2" unique_id=519257193]
+transform = Transform3D(0.6, 0, 0, 0, 0.6, 0, 0, 0, 0.6, 0, 0, 0)
+mesh = SubResource("BoxMesh_bo1nx")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="World/Garage/RigidBody3D2" unique_id=967268494]
+transform = Transform3D(0.6, 0, 0, 0, 0.6, 0, 0, 0, 0.6, 0, 0, 0)
+shape = SubResource("BoxShape3D_bo1nx")
+
+[node name="Ground" type="StaticBody3D" parent="World" unique_id=707082825]
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="World/Ground" unique_id=32545366]
+mesh = SubResource("PlaneMesh_7u77a")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="World/Ground" unique_id=465497730]
+shape = SubResource("ConcavePolygonShape3D_8gbba")
+
+[node name="Player" parent="." unique_id=547855219 instance=ExtResource("1_jjgbg")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.436432, 0)
+
+[editable path="Player"]

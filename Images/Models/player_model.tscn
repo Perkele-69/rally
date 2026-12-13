@@ -1,0 +1,5 @@
+[gd_scene format=3 uid="uid://bjldc7l5luniy"]
+
+[ext_resource type="PackedScene" uid="uid://cnwyw3tbamt31" path="res://Images/Models/player_model.glb" id="1_orhsm"]
+
+[node name="player_model" unique_id=1626974880 instance=ExtResource("1_orhsm")]
