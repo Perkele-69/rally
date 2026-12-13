@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://cxa8wgnqwhvjg"]
 
-[ext_resource type="Script" uid="uid://8h2nf5gtbgbd" path="res://Scenes/physic_item.gd" id="1_bo1nx"]
+[ext_resource type="Script" uid="uid://8h2nf5gtbgbd" path="res://Scripts/physic_item.gd" id="1_bo1nx"]
 [ext_resource type="PackedScene" uid="uid://wsbmatsllrp1" path="res://Scenes/player.tscn" id="1_jjgbg"]
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_7u77a"]
@@ -28,7 +28,7 @@ albedo_color = Color(0.41452423, 0.00014174505, 0.4246862, 1)
 
 [sub_resource type="SphereShape3D" id="SphereShape3D_jjgbg"]
 
-[sub_resource type="GDScript" id="GDScript_bo1nx"]
+[sub_resource type="GDScript" id="GDScript_jjvhh"]
 script/source = "extends RigidBody3D
 
 var is_held = false
@@ -142,7 +142,7 @@ shape = SubResource("SphereShape3D_jjgbg")
 
 [node name="RigidBody3D2" type="RigidBody3D" parent="World/Garage" unique_id=1288789403 groups=["interacts"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.0980587, 0.9389031, 0)
-script = SubResource("GDScript_bo1nx")
+script = SubResource("GDScript_jjvhh")
 
 [node name="MeshInstance3D" type="MeshInstance3D" parent="World/Garage/RigidBody3D2" unique_id=519257193]
 transform = Transform3D(0.6, 0, 0, 0, 0.6, 0, 0, 0, 0.6, 0, 0, 0)
