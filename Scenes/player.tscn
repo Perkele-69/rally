@@ -24,3 +24,19 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6223975, -0.22985518)
 
 [node name="Interact" type="RayCast3D" parent="CameraPivot/Camera3D" unique_id=1975349950]
 target_position = Vector3(0, 0, -6.21)
+
+[node name="ColorRect" type="ColorRect" parent="." unique_id=647742547]
+anchors_preset = -1
+anchor_left = 0.49300003
+anchor_top = 0.48100004
+anchor_right = 0.507
+anchor_bottom = 0.50600004
+offset_left = 6.063965
+offset_top = 6.311981
+offset_right = -0.06402588
+offset_bottom = 0.111968994
+grow_horizontal = 2
+grow_vertical = 2
+scale = Vector2(0.4, 0.4)
+size_flags_horizontal = 4
+size_flags_vertical = 4

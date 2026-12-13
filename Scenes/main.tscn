@@ -37,13 +37,19 @@ var target_rotation: Quaternion
 var grab_local_point: Vector3
 var grab_distance: float
 var manual_rot: Quaternion = Quaternion.IDENTITY
+var grab_offset_rot: Quaternion = Quaternion.IDENTITY
 @onready var camera: Camera3D = $\"../../../Player/CameraPivot/Camera3D\"
-
+var rotate_around_y: bool = false
+var rotate_step_deg: float = 10.0
 var spring_strength = 1000.0
-var damping = 20.0
+var damping = 40.0
+
+var angular_spring: float = 10.0
+var angular_damping: float = 1.0
 
 func interact(hit_point: Vector3, hold_distance: float):
 	if not is_held:
+		grab_offset_rot = (camera.global_basis.get_rotation_quaternion().inverse().normalized() * global_basis.get_rotation_quaternion()).normalized()
 		is_held = true
 		grab_local_point = to_local(hit_point)
 		grab_distance = hold_distance
@@ -51,26 +57,62 @@ func interact(hit_point: Vector3, hold_distance: float):
 		manual_rot = Quaternion.IDENTITY
 	else:
 		is_held = false
+		
+func _unhandled_input(event: InputEvent) -> void:
+	if not is_held or camera == null:
+		return
+	if Input.is_action_just_pressed(\"wheel_tap\"):
+		if rotate_around_y:
+			rotate_around_y = false
+		else:
+			rotate_around_y = true
+	if event is InputEventMouseButton and event.pressed:
+		var dir: float = 0.0
+		if event.button_index == MOUSE_BUTTON_WHEEL_UP:
+			dir = 1.0
+		elif event.button_index == MOUSE_BUTTON_WHEEL_DOWN:
+			dir = -1.0
+			
+		if dir != 0.0:
+			var axis: Vector3
+			if rotate_around_y:
+				axis = -Vector3.UP
+			else:
+				axis = -Vector3.RIGHT
+			var angle_rad := deg_to_rad(rotate_step_deg * dir)
+			manual_rot = (Quaternion(axis,angle_rad) * manual_rot).normalized()
 
 func _physics_process(delta: float) -> void:
 	if not is_held:
 		return
 		
-	var desired_rot: Quaternion = (camera.global_basis.get_rotation_quaternion() * manual_rot).normalized()
+	var desired_rot: Quaternion = (camera.global_basis.get_rotation_quaternion() * manual_rot * grab_offset_rot).normalized()
 	var current_point = to_global(grab_local_point)
 	target_position = camera.global_position + (-camera.global_basis.z).normalized() * grab_distance
 	var error = target_position - current_point
 	var offset = current_point - global_position
 	var point_velocity = linear_velocity + angular_velocity.cross(offset)
 	var force = error * spring_strength - point_velocity * damping
-	var rotation_step = Quaternion(-camera.global_basis.z.normalized(), deg_to_rad(5.0))
-	var curren_rot := global_basis.get_rotation_quaternion().normalized()
+	#var rotation_step = Quaternion(-camera.global_basis.z.normalized(), deg_to_rad(5.0))
+	var current_rot := global_basis.get_rotation_quaternion().normalized()
 	#target_rotation = rotation_step * target_rotation
-	var diff := (desired_rot * current_rot)
+	var diff := (desired_rot * current_rot.inverse()).normalized()
 	
+	if diff.w < 0.0:
+		diff = -diff
+
+	var axis := Vector3(diff.x, diff.y, diff.z)
+	var sin_half := axis.length()
+	var torque := Vector3.ZERO
+
+	if sin_half > 0.0001:
+		axis /= sin_half
+		var angle_error := 2.0 * atan2(sin_half, diff.w)
+		torque = axis * angle_error * angular_spring - angular_velocity * angular_damping
+
+	apply_torque(torque)
 	
-	
-	apply_force(force, offset)
+	apply_central_force(force)
 "
 
 [sub_resource type="BoxMesh" id="BoxMesh_bo1nx"]
@@ -126,8 +168,9 @@ use_collision = true
 size = Vector3(5.0219727, 0.019042969, 1.3305664)
 material = SubResource("StandardMaterial3D_jjvhh")
 
-[node name="CSGBox3D3" type="CSGBox3D" parent="World/Garage" unique_id=373899289 groups=["interacts"]]
+[node name="CSGBox3D3" type="CSGBox3D" parent="World/Garage" unique_id=373899289]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.420613, 1.0400951, 2.9047573)
+use_collision = true
 size = Vector3(0.5722656, 0.57128906, 0.5786133)
 
 [node name="RigidBody3D" type="RigidBody3D" parent="World/Garage" unique_id=1946733794 groups=["interacts"]]
